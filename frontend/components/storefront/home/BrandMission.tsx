@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export function BrandMission() {
   return (
-    <section className="relative overflow-hidden" style={{ minHeight: "85vh" }}>
+    <section className="relative min-h-[85vh] overflow-hidden">
       {/* Background image/video (using image for now) */}
       <div className="absolute inset-0 z-0">
         <Image

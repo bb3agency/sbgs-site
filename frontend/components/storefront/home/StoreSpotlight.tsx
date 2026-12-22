@@ -32,15 +32,11 @@ const SPOTLIGHT_IMAGES = [
 
 export function StoreSpotlight() {
   return (
-    <section className="relative overflow-hidden" style={{ backgroundColor: "#7F1416" }}>
+    <section className="relative overflow-hidden bg-brand-oxblood">
       {/* Decorative background dot pattern */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, #F5D88E 0.5px, transparent 0)`,
-          backgroundSize: "28px 28px",
-        }}
+        className="pointer-events-none absolute inset-0 bg-gold-dots opacity-[0.03]"
       />
       <div
         aria-hidden

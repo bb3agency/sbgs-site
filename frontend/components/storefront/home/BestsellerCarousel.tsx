@@ -47,14 +47,12 @@ export function BestsellerCarousel({ products }: BestsellerCarouselProps) {
 
       <div
         ref={scrollRef}
-        className="flex gap-5 overflow-x-auto pb-2 scrollbar-hide"
-        style={{ scrollSnapType: "x mandatory" }}
+        className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 scrollbar-hide"
       >
         {products.map((product, i) => (
           <div
             key={product.id}
-            className="w-[calc(50%-10px)] shrink-0 sm:w-[240px] lg:w-[calc(20%-16px)]"
-            style={{ scrollSnapAlign: "start" }}
+            className="w-[calc(50%-10px)] shrink-0 snap-start sm:w-[240px] lg:w-[calc(20%-16px)]"
           >
             <BestsellerCard
               product={product}

@@ -14,6 +14,7 @@
     /* Brand palette utilities (bg-brand-maroon, text-brand-gold, …) */
     --color-brand-maroon: var(--brand-maroon);
     --color-brand-maroon-dark: var(--brand-maroon-dark);
+    --color-brand-oxblood: var(--brand-oxblood);
     --color-brand-green: var(--brand-green);
     --color-brand-gold: var(--brand-gold);
     --color-brand-gold-light: var(--brand-gold-light);
@@ -71,6 +72,7 @@
        honey gold on warm cream (reference: refernce-site/src/index.css) */
     --brand-maroon: #b11f35;
     --brand-maroon-dark: #8e192a;
+    --brand-oxblood: #7f1416;
     --brand-green: #1d5c3f;
     --brand-gold: #e9b84c;
     --brand-gold-light: #f0c060;
@@ -201,6 +203,36 @@
 }
 .scrollbar-hide::-webkit-scrollbar {
     display: none;
+}
+
+/* Storefront looks that used to be inline styles. The production CSP drops every `style`
+   attribute and <style> tag in the server HTML, so they have to live in this file. */
+.btn-maroon-gradient {
+    background: linear-gradient(180deg, var(--brand-maroon) 0%, var(--brand-maroon-dark) 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.bg-gold-dots {
+    background-image: radial-gradient(circle at 1px 1px, #f5d88e 0.5px, transparent 0);
+    background-size: 28px 28px;
+}
+@keyframes marquee {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+.animate-marquee {
+    animation: marquee 20s linear infinite;
+    width: max-content;
+}
+@media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+        animation: none;
+    }
 }
 
 /* Ops control plane — scoped via .dark.ops-console on the shell root (see OpsConsoleShell) */

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ZoomIn, ChevronRight } from "lucide-react";
 import { resolveProductImageUrl } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
+import { useCssVars } from "@/hooks/use-css-vars";
 
 interface ProductGalleryProps {
   images: Array<{ url: string; altText: string }>;
@@ -15,6 +16,16 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const [active, setActive] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  /**
+   * The zoom focal point is a custom property, not an inline `style` attribute:
+   * production CSP is `style-src 'self'`, which drops style attributes (see
+   * `hooks/use-css-vars.ts`). `.var-transform-origin` consumes it.
+   */
+  const zoomOriginRef = useCssVars<HTMLImageElement>({
+    "--var-transform-origin": zoomed
+      ? `${mousePos.x}% ${mousePos.y}%`
+      : "center center",
+  });
 
   const current = images[active] ?? images[0];
   const currentSrc = resolveProductImageUrl(current?.url);
@@ -50,17 +61,13 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         <img
           src={currentSrc}
           alt={current?.altText ?? productName}
+          ref={zoomOriginRef}
           className={cn(
-            "w-full h-auto transition-transform duration-500 ease-out select-none",
+            "var-transform-origin w-full h-auto transition-transform duration-500 ease-out select-none",
             zoomed
               ? "scale-150"
               : "scale-100 group-hover:scale-105",
           )}
-          style={
-            zoomed
-              ? { transformOrigin: `${mousePos.x}% ${mousePos.y}%` }
-              : { transformOrigin: "center center" }
-          }
           draggable={false}
         />
 

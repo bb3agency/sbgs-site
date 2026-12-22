@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 
 export function MithaiStory() {
   return (
-    <section className="relative overflow-hidden" style={{ backgroundColor: "#7F1416" }}>
+    <section className="relative overflow-hidden bg-brand-oxblood">
       {/* Background image — grayscale artisan photo */}
       <div className="absolute inset-0 z-0">
         <Image
@@ -23,22 +23,19 @@ export function MithaiStory() {
       <div className="relative z-10 flex min-h-[85vh] items-center justify-center px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[600px] text-center">
           <h2
-            className="mb-0 font-heading text-4xl font-medium leading-[1.2] sm:text-5xl lg:text-[48px]"
-            style={{ color: "#F9F3E7" }}
+            className="mb-0 font-heading text-4xl font-medium leading-[1.2] text-brand-cream sm:text-5xl lg:text-[48px]"
           >
             A Sweetness
           </h2>
 
           <h3
-            className="mt-2 mb-8 font-serif text-3xl italic font-normal sm:text-4xl lg:text-[40px]"
-            style={{ color: "#F9F3E7" }}
+            className="mt-2 mb-8 font-serif text-3xl italic font-normal text-brand-cream sm:text-4xl lg:text-[40px]"
           >
             Perfected Over Time
           </h3>
 
           <p
-            className="mb-8 text-base leading-[1.6] font-['Montserrat'] sm:text-lg"
-            style={{ color: "#F9F3E7" }}
+            className="mb-8 text-base leading-[1.6] font-['Montserrat'] text-brand-cream sm:text-lg"
           >
             Inside each Sri Sai Baba sweet box, the legacy of mithai craftsmanship comes
             to life. Years of expertise unfolds in delicate textures and rich

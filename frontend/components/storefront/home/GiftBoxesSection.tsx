@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function GiftBoxesSection() {
   return (
-    <section className="relative w-full" style={{ height: "83vh" }}>
+    <section className="relative h-[83vh] w-full">
       <div className="flex h-full w-full flex-col sm:flex-row">
         {/* Left Panel — Corporate Collections (Image bg, white text) */}
         <Link
