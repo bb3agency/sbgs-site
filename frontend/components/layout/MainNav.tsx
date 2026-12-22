@@ -45,7 +45,7 @@ export function MainNav() {
   return (
     <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
       {/* Account menu — icon button with hover dropdown */}
-      <div className="group relative hidden lg:block">
+      <div className="group relative hidden xl:block">
         <button
           type="button"
           className="flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
