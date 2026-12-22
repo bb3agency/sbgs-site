@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, FileText, ShoppingBag, CreditCard, AlertCircle, Scale, Mail } from "lucide-react";
+import { ChevronRight, FileText, ShoppingBag, CreditCard, AlertCircle, Scale, Mail, type LucideIcon } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
 
@@ -9,7 +9,15 @@ export const metadata = {
     "Terms and conditions governing the use of the Sri Sai Baba Ghee Sweets storefront, placing orders, and purchasing our sweets and savories.",
 };
 
-const SECTIONS = [
+interface PolicySection {
+  icon: LucideIcon;
+  title: string;
+  content: string;
+  /** Shown instead of `content` while delivery is switched off. */
+  contentNoDelivery?: string;
+}
+
+const SECTIONS: PolicySection[] = [
   {
     icon: FileText,
     title: "1. Acceptance of Terms",
@@ -27,12 +35,16 @@ const SECTIONS = [
     title: "3. Pricing & Payment",
     content:
       "All prices are displayed inclusive of applicable GST and are denominated in Indian Rupees (₹). We reserve the right to change prices without prior notice. Payment is processed via Razorpay (prepaid) or collected on delivery (Cash on Delivery, where available). Completed payments are non-reversible except as outlined in our Return Policy.",
+    contentNoDelivery:
+      "All prices are displayed inclusive of applicable GST and are denominated in Indian Rupees (₹). We reserve the right to change prices without prior notice. Payment is made online through Razorpay when you place your order. No delivery charge is added at checkout. Completed payments are non-reversible except as outlined in our Refund Policy.",
   },
   {
     icon: AlertCircle,
     title: "4. Order Cancellation",
     content:
       "Orders may be cancelled before dispatch without charge. Once dispatched, cancellations cannot be accepted for freshly made food items. If we are unable to fulfil your order due to stock unavailability or delivery constraints, we will notify you and issue a full refund within 5–7 business days.",
+    contentNoDelivery:
+      "You can cancel a confirmed order from your account for a limited time after placing it, and we will refund it in full. After that, contact us and we will tell you whether it can still be cancelled. If we are unable to fulfil your order, we will notify you and issue a full refund. Refunds take 5–7 business days. Delivery is not arranged through this website; contact us about how you will receive your order. Orders placed while we offered delivery here keep the delivery terms they were placed under.",
   },
   {
     icon: Scale,
@@ -78,7 +90,7 @@ export default async function TermsPage() {
             <span className="text-brand-gold">Terms &amp; Conditions</span>
           </nav>
           <p className="mt-3 text-xs font-medium text-brand-maroon/60">
-            Last updated: June 2026
+            Last updated: {deliveryEnabled ? "June 2026" : "December 2026"}
           </p>
         </div>
         <div
@@ -95,7 +107,7 @@ export default async function TermsPage() {
       <section className="mx-auto w-full max-w-[1440px] px-4 pt-8 sm:pt-12 lg:px-8">
         <div className="rounded-[20px] bg-card p-6 shadow-sm sm:p-8 lg:p-12">
           <div className="grid gap-8">
-            {SECTIONS.map(({ icon: Icon, title, content }) => (
+            {SECTIONS.map(({ icon: Icon, title, content, contentNoDelivery }) => (
               <div key={title} className="flex gap-4 sm:gap-6">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-cream mt-0.5">
                   <Icon className="size-5 text-brand-gold" aria-hidden />
@@ -104,7 +116,9 @@ export default async function TermsPage() {
                   <h2 className="mb-2 font-heading text-lg font-bold text-brand-maroon">
                     {title}
                   </h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{content}</p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {deliveryEnabled ? content : (contentNoDelivery ?? content)}
+                  </p>
                 </div>
               </div>
             ))}
