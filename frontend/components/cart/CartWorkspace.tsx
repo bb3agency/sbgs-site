@@ -16,7 +16,8 @@ import { getCartLineImageAlt, getCartLineImageUrl, getCartLineProductName } from
 import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
 
 export function CartWorkspace() {
-  const { couponsEnabled, minOrderValuePaise, configAvailable, deliveryEnabled } = useStoreConfig();
+  const { couponsEnabled, minOrderValuePaise, configAvailable, deliveryEnabled, selfDeliveryChargePaise } =
+    useStoreConfig();
   useCartSync({ resyncKey: couponsEnabled });
   const cart = useCartStore((s) => s.cart);
   const items = useCartStore((s) => s.items);
@@ -360,6 +361,14 @@ export function CartWorkspace() {
                 </div>
               )}
 
+              {/* The owner's own flat charge; only ever above zero while delivery is switched off. */}
+              {selfDeliveryChargePaise > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-muted-foreground">Delivery charge</span>
+                  <span className="font-bold text-foreground">{formatPrice(selfDeliveryChargePaise)}</span>
+                </div>
+              )}
+
               {effectiveMinOrderPaise > 0 && (
                 <div className="flex items-center justify-between border-t border-dashed border-border pt-3">
                   <span className="text-xs font-medium text-muted-foreground">Min. order</span>
@@ -370,7 +379,7 @@ export function CartWorkspace() {
               {/* Total */}
               <div className="flex items-center justify-between rounded-xl bg-brand-cream px-4 py-3">
                 <span className="font-heading text-base font-bold text-foreground">Total</span>
-                <span className="font-heading text-2xl font-extrabold text-brand-maroon">{formatPrice(summary.total)}</span>
+                <span className="font-heading text-2xl font-extrabold text-brand-maroon">{formatPrice(summary.total + selfDeliveryChargePaise)}</span>
               </div>
             </div>
 

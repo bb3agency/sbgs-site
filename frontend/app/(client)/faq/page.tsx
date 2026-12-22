@@ -17,7 +17,7 @@ interface FaqGroup {
   items: Faq[];
 }
 
-function buildGroups(isCodEnabled: boolean, deliveryEnabled: boolean): FaqGroup[] {
+function buildGroups(isCodEnabled: boolean, deliveryEnabled: boolean, ownerDelivers: boolean): FaqGroup[] {
   return [
     {
       title: "Orders & Products",
@@ -36,18 +36,20 @@ function buildGroups(isCodEnabled: boolean, deliveryEnabled: boolean): FaqGroup[
         },
       ],
     },
-    ...(deliveryEnabled ? buildDeliveryGroups(isCodEnabled) : DELIVERY_OFF_GROUPS),
+    ...(deliveryEnabled ? buildDeliveryGroups(isCodEnabled) : buildDeliveryOffGroups(ownerDelivers)),
   ];
 }
 
 /** Shown while delivery is switched off: orders end at payment, with nothing to ship or track. */
-const DELIVERY_OFF_GROUPS: FaqGroup[] = [
+const buildDeliveryOffGroups = (ownerDelivers: boolean): FaqGroup[] => [
   {
     title: "Payment & Orders",
     items: [
       {
         q: "How do I pay, and how do I get my order?",
-        a: "You pay online with UPI, card or wallet, and your order is confirmed straight away. Delivery is arranged outside this website. If you have a question about your order, contact us.",
+        a: ownerDelivers
+          ? "You pay online with UPI, card or wallet, and your order is confirmed straight away. We deliver it directly, and the delivery charge is shown at checkout before you pay. If you have a question about your delivery, contact us."
+          : "You pay online with UPI, card or wallet, and your order is confirmed straight away. Delivery is arranged outside this website. If you have a question about your order, contact us.",
       },
       {
         q: "How is my order packed?",
@@ -97,9 +99,10 @@ function buildDeliveryGroups(isCodEnabled: boolean): FaqGroup[] {
 export default function FaqPage() {
   const config = useStoreConfig();
   const { isCodEnabled, deliveryEnabled } = config;
+  const ownerDelivers = config.selfDeliveryChargePaise > 0;
   const groups = useMemo(
-    () => buildGroups(isCodEnabled, deliveryEnabled),
-    [isCodEnabled, deliveryEnabled],
+    () => buildGroups(isCodEnabled, deliveryEnabled, ownerDelivers),
+    [isCodEnabled, deliveryEnabled, ownerDelivers],
   );
 
   // Support channel: WhatsApp (from the store phone) when configured.
