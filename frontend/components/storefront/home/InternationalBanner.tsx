@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
 
 export function InternationalBanner() {
+  const { deliveryEnabled } = useStoreConfig();
+  if (!deliveryEnabled) return null;
+
   return (
     <section className="relative overflow-hidden bg-brand-maroon">
       {/* Decorative textured pattern overlay could go here */}

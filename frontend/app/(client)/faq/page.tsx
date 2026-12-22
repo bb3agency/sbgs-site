@@ -17,7 +17,7 @@ interface FaqGroup {
   items: Faq[];
 }
 
-function buildGroups(isCodEnabled: boolean): FaqGroup[] {
+function buildGroups(isCodEnabled: boolean, deliveryEnabled: boolean): FaqGroup[] {
   return [
     {
       title: "Orders & Products",
@@ -36,6 +36,33 @@ function buildGroups(isCodEnabled: boolean): FaqGroup[] {
         },
       ],
     },
+    ...(deliveryEnabled ? buildDeliveryGroups(isCodEnabled) : DELIVERY_OFF_GROUPS),
+  ];
+}
+
+/** Shown while delivery is switched off: orders end at payment, with nothing to ship or track. */
+const DELIVERY_OFF_GROUPS: FaqGroup[] = [
+  {
+    title: "Payment & Orders",
+    items: [
+      {
+        q: "How do I pay, and how do I get my order?",
+        a: "You pay online with UPI, card or wallet, and your order is confirmed straight away. Delivery is arranged outside this website. If you have a question about your order, contact us.",
+      },
+      {
+        q: "How is my order packed?",
+        a: "Orders are sealed in food-safe, tamper-evident packaging designed to keep sweets fresh and secure.",
+      },
+      {
+        q: "Where can I see my order?",
+        a: "Once signed in, head to My Orders in your account to see every order you have placed.",
+      },
+    ],
+  },
+];
+
+function buildDeliveryGroups(isCodEnabled: boolean): FaqGroup[] {
+  return [
     {
       title: "Payment & Delivery",
       items: [
@@ -69,8 +96,11 @@ function buildGroups(isCodEnabled: boolean): FaqGroup[] {
 
 export default function FaqPage() {
   const config = useStoreConfig();
-  const { isCodEnabled } = config;
-  const groups = useMemo(() => buildGroups(isCodEnabled), [isCodEnabled]);
+  const { isCodEnabled, deliveryEnabled } = config;
+  const groups = useMemo(
+    () => buildGroups(isCodEnabled, deliveryEnabled),
+    [isCodEnabled, deliveryEnabled],
+  );
 
   // Support channel: WhatsApp (from the store phone) when configured.
   const whatsappDigits = (config.contactPhone ?? "").replace(/\D/g, "");

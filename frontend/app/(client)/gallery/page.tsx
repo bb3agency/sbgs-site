@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Camera, ImageOff } from "lucide-react";
 import { fetchPublicGallery } from "@/lib/gallery-api";
+import { getPublicStoreConfig } from "@/lib/storefront-settings";
 import { aspectRatioOf, formatPhotoDate, groupByMonth } from "@/lib/gallery-timeline";
 
 export const metadata: Metadata = {
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function GalleryPage() {
-  const gallery = await fetchPublicGallery().catch(() => ({ enabled: false, items: [] }));
+  const [gallery, { deliveryEnabled }] = await Promise.all([
+    fetchPublicGallery().catch(() => ({ enabled: false, items: [] })),
+    getPublicStoreConfig(),
+  ]);
   const sections = gallery.enabled ? groupByMonth(gallery.items) : [];
   const total = gallery.enabled ? gallery.items.length : 0;
 
@@ -145,8 +149,8 @@ export default async function GalleryPage() {
               Tempted yet?
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-brand-cream/80">
-              Every sweet you see here is made fresh in our kitchens and delivered to
-              your door.
+              Every sweet you see here is made fresh in our kitchens
+              {deliveryEnabled ? " and delivered to your door" : ""}.
             </p>
             <Link
               href="/products"

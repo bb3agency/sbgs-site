@@ -9,6 +9,7 @@ import {
   PackageCheck,
   CheckCircle2,
 } from "lucide-react";
+import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
 
 const FEATURES = [
   { title: "Same-Day Dispatch", desc: "Order before 1 PM", icon: Clock },
@@ -25,6 +26,7 @@ const PROMISES = [
 ];
 
 export function DeliveryServiceability() {
+  const { deliveryEnabled } = useStoreConfig();
   const [pincode, setPincode] = useState("");
   const [status, setStatus] = useState<null | "ok" | "invalid">(null);
 
@@ -33,6 +35,8 @@ export function DeliveryServiceability() {
     e.preventDefault();
     setStatus(/^\d{6}$/.test(pincode.trim()) ? "ok" : "invalid");
   };
+
+  if (!deliveryEnabled) return null;
 
   return (
     <section className="bg-white">

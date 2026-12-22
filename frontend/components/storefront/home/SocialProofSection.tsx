@@ -8,6 +8,8 @@ import type { StorefrontReview } from "@/lib/storefront-reviews";
 
 interface SocialProofSectionProps {
   reviews: StorefrontReview[];
+  /** Live delivery switch; off, the "Cities Delivered" figure is not shown. */
+  deliveryEnabled?: boolean;
 }
 
 const STATS = [
@@ -58,7 +60,8 @@ function Stars({ count }: { count: number }) {
   );
 }
 
-export function SocialProofSection({ reviews }: SocialProofSectionProps) {
+export function SocialProofSection({ reviews, deliveryEnabled = true }: SocialProofSectionProps) {
+  const stats = deliveryEnabled ? STATS : STATS.filter((s) => s.label !== "Cities Delivered");
   const testimonials =
     reviews.length >= 3
       ? reviews.slice(0, 3).map((r) => ({
@@ -87,7 +90,7 @@ export function SocialProofSection({ reviews }: SocialProofSectionProps) {
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
           {/* Stats */}
           <div className="grid grid-cols-2 gap-5 lg:col-span-2">
-            {STATS.map(({ value, label, icon: Icon }) => (
+            {stats.map(({ value, label, icon: Icon }) => (
               <div key={label} className="flex flex-col gap-1">
                 <Icon className="size-5 text-brand-gold" aria-hidden />
                 <span className="font-heading text-xl font-bold text-brand-maroon">
