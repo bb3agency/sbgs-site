@@ -12,26 +12,36 @@ interface Faq {
 
 interface FaqSectionProps {
   isCodEnabled?: boolean;
+  /** Live delivery switch; off, no answer may mention shipping or delivery. */
+  deliveryEnabled?: boolean;
 }
 
-function buildFaqs(isCodEnabled: boolean): Faq[] {
+function buildFaqs(isCodEnabled: boolean, deliveryEnabled: boolean): Faq[] {
   return [
     {
       q: "How fresh are your sweets?",
-      a: "Every sweet is prepared in small batches with pure ghee and the finest ingredients, made fresh daily. We dispatch quickly so your order reaches you at its best — and recommend storage details are included with each product.",
+      a: `Every sweet is prepared in small batches with pure ghee and the finest ingredients, made fresh daily. ${deliveryEnabled ? "We dispatch quickly so your order reaches you at its best — and recommend storage details are included with each product." : "Recommended storage details are included with each product."}`,
     },
-    {
-      q: "Do you offer Cash on Delivery?",
-      a: isCodEnabled
-        ? "Yes — COD is available when enabled for your delivery pincode. You'll see the option at checkout if your address qualifies. Prepaid orders (UPI, cards, wallets) are accepted everywhere we ship."
-        : "Cash on Delivery is currently unavailable. Prepaid orders (UPI, cards, wallets) are accepted everywhere we ship.",
-    },
+    deliveryEnabled
+      ? {
+          q: "Do you offer Cash on Delivery?",
+          a: isCodEnabled
+            ? "Yes — COD is available when enabled for your delivery pincode. You'll see the option at checkout if your address qualifies. Prepaid orders (UPI, cards, wallets) are accepted everywhere we ship."
+            : "Cash on Delivery is currently unavailable. Prepaid orders (UPI, cards, wallets) are accepted everywhere we ship.",
+        }
+      : {
+          q: "How do I pay, and how do I get my order?",
+          a: "You pay online with UPI, card or wallet, and your order is confirmed straight away. Delivery is arranged outside this website. If you have a question about your order, contact us.",
+        },
   ];
 }
 
-export function FaqSection({ isCodEnabled = false }: FaqSectionProps) {
+export function FaqSection({ isCodEnabled = false, deliveryEnabled = true }: FaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const faqs = useMemo(() => buildFaqs(isCodEnabled), [isCodEnabled]);
+  const faqs = useMemo(
+    () => buildFaqs(isCodEnabled, deliveryEnabled),
+    [isCodEnabled, deliveryEnabled],
+  );
 
   return (
     <section className="bg-white">

@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import type { Product } from "@/types/product";
 import { AnimatedVariantCartButton } from "@/components/client/AnimatedVariantCartButton";
 import { formatPrice } from "@/lib/format-price";
+import { isProductBuyable, resolveBuyableVariant } from "@/lib/product-variant-stock";
 
 const PLACEHOLDER_IMAGE = "/images/product-placeholder.svg";
 
@@ -43,7 +44,7 @@ export function HomeProductCard({ product, priority = false }: HomeProductCardPr
 
   const activeVariants = product.variants.filter((v) => v.isActive);
   const variants = activeVariants.length > 0 ? activeVariants : product.variants;
-  const displayPrice = variants[0]?.price ?? 0;
+  const displayPrice = resolveBuyableVariant(variants, variants[0])?.price ?? 0;
 
   const stars = Math.round(Math.min(5, Math.max(0, product.rating)));
 
@@ -102,7 +103,7 @@ export function HomeProductCard({ product, priority = false }: HomeProductCardPr
       ) : null}
 
         <div className="mt-auto pt-4">
-          {product.inStock ? (
+          {isProductBuyable(product) ? (
             <AnimatedVariantCartButton variants={variants} />
           ) : (
             <Link

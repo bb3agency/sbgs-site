@@ -19,27 +19,32 @@ interface FooterColumn {
   links: Array<{ label: string; href: string }>;
 }
 
-const COLUMNS: FooterColumn[] = [
-  {
-    title: "Quick Links",
-    links: [
-      { label: "Home", href: "/" },
-      { label: "All Products", href: "/products" },
-      { label: "Best Sellers", href: "/products?sort=popularity" },
-      { label: "Our Branches", href: "/locations" },
-      { label: "About Us", href: "/about" },
-    ],
-  },
-  {
-    title: "Customer Care",
-    links: [
-      { label: "My Orders", href: "/orders" },
-      { label: "Shipping Policy", href: "/shipping" },
-      { label: "FAQs", href: "/faq" },
-      { label: "Track Order", href: "/orders" },
-    ],
-  },
-];
+/** With delivery off there is no shipping policy and nothing to track; refunds still apply. */
+function buildColumns(deliveryEnabled: boolean): FooterColumn[] {
+  return [
+    {
+      title: "Quick Links",
+      links: [
+        { label: "Home", href: "/" },
+        { label: "All Products", href: "/products" },
+        { label: "Best Sellers", href: "/products?sort=popularity" },
+        { label: "Our Branches", href: "/locations" },
+        { label: "About Us", href: "/about" },
+      ],
+    },
+    {
+      title: "Customer Care",
+      links: [
+        { label: "My Orders", href: "/orders" },
+        deliveryEnabled
+          ? { label: "Shipping Policy", href: "/shipping" }
+          : { label: "Refund Policy", href: "/returns" },
+        { label: "FAQs", href: "/faq" },
+        ...(deliveryEnabled ? [{ label: "Track Order", href: "/orders" }] : []),
+      ],
+    },
+  ];
+}
 
 export function Footer(_props: FooterProps) {
   // Merchant-managed identity/contact (Admin → Settings → Store, via GET /store/config).
@@ -126,7 +131,7 @@ export function Footer(_props: FooterProps) {
           </div>
 
           {/* Link columns */}
-          {COLUMNS.map((col) => (
+          {buildColumns(config.deliveryEnabled).map((col) => (
             <nav key={col.title} aria-label={col.title} className="col-span-1">
               <h3 className="font-heading text-lg font-semibold text-text-cream">
                 {col.title}

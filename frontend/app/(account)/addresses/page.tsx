@@ -183,7 +183,7 @@ export default function AccountAddressesPage() {
             Saved Addresses
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Delivery addresses used at checkout. Your default is preselected.
+            Addresses used at checkout. Your default is preselected.
           </p>
         </div>
         {!showForm && (
@@ -256,7 +256,7 @@ export default function AccountAddressesPage() {
           </div>
           <p className="text-sm font-medium text-foreground">No saved addresses yet</p>
           <p className="max-w-xs text-xs text-muted-foreground">
-            Add a delivery address to speed through checkout next time.
+            Add an address to speed through checkout next time.
           </p>
         </div>
       ) : (

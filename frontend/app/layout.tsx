@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
-<<<<<<< ours
-import { bodyFont, headingFont } from "@/lib/fonts";
-=======
 import { connection } from "next/server";
-import { interFont } from "@/lib/fonts";
->>>>>>> theirs
+import { bodyFont, headingFont } from "@/lib/fonts";
 import { APP_NAME, BRAND_LOGO_SRC } from "@/lib/constants";
 import { getSiteUrl } from "@/lib/seo";
 import { MaintenanceBanner } from "@/components/maintenance/MaintenanceBanner";
