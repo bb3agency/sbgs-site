@@ -141,7 +141,7 @@ export function MobileNav({ categories = [], minOrderValuePaise = 0 }: MobileNav
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
+        className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm transition-opacity duration-300 xl:hidden ${
           mobileMenuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
         onClick={close}
@@ -150,7 +150,7 @@ export function MobileNav({ categories = [], minOrderValuePaise = 0 }: MobileNav
 
       {/* Drawer — slides in from the RIGHT */}
       <div
-        className={`fixed inset-y-0 right-0 z-[101] flex w-[85vw] max-w-sm flex-col bg-brand-cream shadow-2xl transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 right-0 z-[101] flex w-[85vw] max-w-sm flex-col bg-brand-cream shadow-2xl transition-transform duration-300 ease-in-out xl:hidden ${
           mobileMenuOpen ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"

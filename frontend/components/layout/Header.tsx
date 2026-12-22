@@ -171,9 +171,10 @@ export function Header({ categories, minOrderValuePaise = 0 }: HeaderProps) {
             />
           </Link>
 
-          {/* Center nav (desktop) */}
+          {/* Center nav (desktop). Starts at xl: logo, links and icons need about 1100px. It may
+              wrap, so a long category list never pushes the cart off screen. */}
           <nav
-            className="hidden items-center gap-8 text-sm font-medium text-foreground lg:flex"
+            className="hidden min-w-0 flex-wrap items-center justify-center gap-x-8 gap-y-1 whitespace-nowrap text-sm font-medium text-foreground xl:flex"
             aria-label="Store navigation"
           >
             {/* Home */}
@@ -248,12 +249,12 @@ export function Header({ categories, minOrderValuePaise = 0 }: HeaderProps) {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             {/* Search toggle (desktop) — expands a panel below the header row */}
             <button
               type="button"
               onClick={() => setSearchOpen((o) => !o)}
-              className="hidden size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary lg:flex"
+              className="hidden size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary xl:flex"
               aria-label={searchOpen ? "Close search" : "Open search"}
               aria-expanded={searchOpen}
               aria-controls="header-search-panel"
@@ -265,7 +266,7 @@ export function Header({ categories, minOrderValuePaise = 0 }: HeaderProps) {
 
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary lg:hidden"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary xl:hidden"
               aria-label="Open menu"
             >
               <Menu className="size-5" aria-hidden />
@@ -277,7 +278,7 @@ export function Header({ categories, minOrderValuePaise = 0 }: HeaderProps) {
         {searchOpen ? (
           <div
             id="header-search-panel"
-            className="hidden border-t border-border bg-brand-cream lg:block"
+            className="hidden border-t border-border bg-brand-cream xl:block"
           >
             <div className="mx-auto w-full max-w-[720px] px-6 py-4">
               <SearchInput />
