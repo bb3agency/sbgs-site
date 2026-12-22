@@ -36,20 +36,11 @@ export function PincodeServiceabilityBand() {
     setResult(null);
     
     try {
-      // First try the real API
       const res = await checkPincodeServiceability(trimmed);
       setResult(res.serviceable ? { kind: "ok", pincode: trimmed } : { kind: "no", pincode: trimmed });
     } catch (err) {
-      // If the backend is not running or unreachable, mock a realistic response for the frontend showcase
-      console.warn("Backend unreachable, falling back to mock pincode check.");
-      
-      // Simulate network delay
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      
-      // Mock logic: let's pretend pincodes starting with '0' or '9' are not serviceable, everything else is.
-      const isServiceable = !trimmed.startsWith("0") && !trimmed.startsWith("9");
-      
-      setResult(isServiceable ? { kind: "ok", pincode: trimmed } : { kind: "no", pincode: trimmed });
+      // Never guess: a wrong "we deliver to you" costs the customer a failed checkout.
+      setResult({ kind: "error", message: getApiErrorMessage(err) });
     } finally {
       setLoading(false);
     }

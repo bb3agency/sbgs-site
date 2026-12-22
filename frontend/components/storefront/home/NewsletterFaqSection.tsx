@@ -11,14 +11,27 @@ interface Faq {
 
 interface NewsletterFaqSectionProps {
   isCodEnabled?: boolean;
+  /** Live delivery switch; off, no answer may mention shipping or delivery times. */
+  deliveryEnabled?: boolean;
 }
 
-function buildFaqs(isCodEnabled: boolean): Faq[] {
+function buildFaqs(isCodEnabled: boolean, deliveryEnabled: boolean): Faq[] {
   return [
     {
       q: "What is the shelf life of your sweets?",
       a: "Our pure ghee sweets typically stay fresh for 10–15 days when stored in a cool, dry place. Milk-based sweets are best consumed within 3–4 days and kept refrigerated — storage guidance is included with every order.",
     },
+    ...(deliveryEnabled ? buildDeliveryFaqs(isCodEnabled) : [DELIVERY_OFF_FAQ]),
+  ];
+}
+
+const DELIVERY_OFF_FAQ: Faq = {
+  q: "How do I pay, and how do I get my order?",
+  a: "You pay online with UPI, card or wallet, and your order is confirmed straight away. Delivery is arranged outside this website. If you have a question about your order, contact us.",
+};
+
+function buildDeliveryFaqs(isCodEnabled: boolean): Faq[] {
+  return [
     {
       q: "Do you offer Cash on Delivery?",
       a: isCodEnabled
@@ -33,8 +46,14 @@ function buildFaqs(isCodEnabled: boolean): Faq[] {
 }
 
 /** FAQ section (Newsletter was removed) */
-export function NewsletterFaqSection({ isCodEnabled = false }: NewsletterFaqSectionProps) {
-  const faqs = useMemo(() => buildFaqs(isCodEnabled), [isCodEnabled]);
+export function NewsletterFaqSection({
+  isCodEnabled = false,
+  deliveryEnabled = true,
+}: NewsletterFaqSectionProps) {
+  const faqs = useMemo(
+    () => buildFaqs(isCodEnabled, deliveryEnabled),
+    [isCodEnabled, deliveryEnabled],
+  );
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (

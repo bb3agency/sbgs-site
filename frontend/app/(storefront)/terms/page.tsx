@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, FileText, ShoppingBag, CreditCard, AlertCircle, Scale, Mail } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
+import { getPublicStoreConfig } from "@/lib/storefront-settings";
 
 export const metadata = {
   title: `Terms & Conditions — ${APP_NAME}`,
@@ -53,7 +54,8 @@ const SECTIONS = [
   },
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { deliveryEnabled } = await getPublicStoreConfig();
   return (
     <div className="flex flex-col bg-brand-cream min-h-screen pb-16">
       {/* ── Page Header Banner ──────────────────────────────────────────── */}
@@ -124,7 +126,7 @@ export default function TermsPage() {
               </Link>{" "}
               and{" "}
               <Link href="/returns" className="font-bold text-brand-gold hover:underline">
-                Return Policy
+                {deliveryEnabled ? "Return Policy" : "Refund Policy"}
               </Link>
               .
             </p>

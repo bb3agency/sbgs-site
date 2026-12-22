@@ -15,17 +15,18 @@ import { TestimonialsSection } from "@/components/storefront/home/TestimonialsSe
 import { InstagramStrip } from "@/components/storefront/home/InstagramStrip";
 import { NewsletterFaqSection } from "@/components/storefront/home/NewsletterFaqSection";
 
-export const metadata = {
-  title: `${APP_NAME} — Pure ghee sweets, made for every celebration`,
-  description:
-    "Traditional pure-ghee sweets and savories handcrafted in fresh small batches with a 40-year legacy of purity. Hygienically packed, delivered across India.",
-  openGraph: {
-    title: `${APP_NAME} — Made for Every Celebration`,
-    description:
-      "Premium pure-ghee sweets and savories, crafted with the finest ingredients and delivered fresh to your doorstep.",
-    type: "website",
-  },
-};
+export async function generateMetadata() {
+  const { deliveryEnabled } = await getPublicStoreConfig();
+  return {
+    title: `${APP_NAME} — Pure ghee sweets, made for every celebration`,
+    description: `Traditional pure-ghee sweets and savories handcrafted in fresh small batches with a 40-year legacy of purity. Hygienically packed${deliveryEnabled ? ", delivered across India" : ""}.`,
+    openGraph: {
+      title: `${APP_NAME} — Made for Every Celebration`,
+      description: `Premium pure-ghee sweets and savories, crafted with the finest ingredients${deliveryEnabled ? " and delivered fresh to your doorstep" : ""}.`,
+      type: "website",
+    },
+  };
+}
 
 function ProductSectionSkeleton() {
   return (
@@ -94,14 +95,17 @@ export default async function HomePage() {
       </Suspense>
 
       <BulkGiftingBand />
-      <PincodeServiceabilityBand />
+      {storeConfig.deliveryEnabled ? <PincodeServiceabilityBand /> : null}
 
       <Suspense fallback={<TestimonialsSkeleton />}>
         {storeConfig.reviewsEnabled ? <TestimonialsSection /> : null}
       </Suspense>
 
       <InstagramStrip />
-      <NewsletterFaqSection isCodEnabled={storeConfig.isCodEnabled} />
+      <NewsletterFaqSection
+        isCodEnabled={storeConfig.isCodEnabled}
+        deliveryEnabled={storeConfig.deliveryEnabled}
+      />
     </div>
   );
 }

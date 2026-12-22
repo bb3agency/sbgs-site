@@ -96,7 +96,8 @@ export default async function AboutPage() {
                   </p>
                   <p>
                     Beyond sweets, our selection of savory home foods—including pickles, powders, and namkeens—are prepared with the same dedication to authenticity. 
-                    No shortcuts, no artificial preservatives. Just genuine taste crafted with love and delivered fresh to your door.
+                    No shortcuts, no artificial preservatives. Just genuine taste crafted with love
+                    {storeConfig.deliveryEnabled ? " and delivered fresh to your door" : ""}.
                   </p>
                 </div>
               </div>
@@ -148,12 +149,16 @@ export default async function AboutPage() {
             <h2 className="mb-8 font-heading text-2xl font-bold text-brand-maroon sm:text-3xl">
               From our kitchen to your home
             </h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              className={`grid gap-6 ${storeConfig.deliveryEnabled ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}
+            >
               {[
                 { icon: Utensils, step: "1", title: "Finest Ingredients", desc: "We source premium quality nuts, pure ghee, and fresh ingredients." },
                 { icon: ChefHat, step: "2", title: "Traditional Cooking", desc: "Our artisans meticulously prepare each delicacy using time-honored recipes." },
                 { icon: Shield, step: "3", title: "Quality Check", desc: "Every batch is tested for perfect taste, texture, and hygiene." },
-                { icon: Truck, step: "4", title: "Secure Delivery", desc: "Carefully packed to preserve freshness and safely delivered to your doorstep." },
+                ...(storeConfig.deliveryEnabled
+                  ? [{ icon: Truck, step: "4", title: "Secure Delivery", desc: "Carefully packed to preserve freshness and safely delivered to your doorstep." }]
+                  : []),
               ].map(({ icon: Icon, step, title, desc }) => (
                 <div key={step} className="relative flex flex-col items-center text-center">
                   <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-brand-cream">
@@ -171,7 +176,8 @@ export default async function AboutPage() {
             </div>
           </div>
 
-          {/* Delivery areas */}
+          {/* Delivery areas — only for a store that delivers */}
+          {storeConfig.deliveryEnabled ? (
           <div className="rounded-[20px] bg-brand-maroon p-6 shadow-sm sm:p-8 lg:p-12 text-center">
             <Truck className="mx-auto mb-4 size-10 text-white/70" aria-hidden />
             <h2 className="mb-3 font-heading text-2xl font-bold text-white sm:text-3xl">
@@ -188,6 +194,7 @@ export default async function AboutPage() {
               Explore Products
             </Link>
           </div>
+          ) : null}
 
         </div>
       </section>

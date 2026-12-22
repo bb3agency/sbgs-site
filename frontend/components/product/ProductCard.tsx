@@ -4,11 +4,12 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import type { Product } from "@/types/product";
 import { AnimatedVariantCartButton } from "@/components/client/AnimatedVariantCartButton";
 import { formatPrice } from "@/lib/format-price";
 import { cn } from "@/lib/utils";
+import { isProductBuyable, resolveBuyableVariant } from "@/lib/product-variant-stock";
 
 const PLACEHOLDER_IMAGE = "/images/product-placeholder.svg";
 
@@ -45,9 +46,14 @@ export function ProductCard({ product, priority = false, className }: ProductCar
 
   const activeVariants = product.variants.filter((v) => v.isActive);
   const variants = activeVariants.length > 0 ? activeVariants : product.variants;
-  const displayPrice = variants[0]?.price ?? 0;
+  // Never headline the price of a sold-out size when another one can be bought.
+  const displayPrice = resolveBuyableVariant(variants, variants[0])?.price ?? 0;
 
   const stars = Math.round(Math.min(5, Math.max(0, product.rating)));
+
+  // Product-level gate; the size picker inside the button disables each sold-out size. Per-variant
+  // stock ships only on the product-DETAIL response, so on list pages it falls back to true.
+  const productBuyable = isProductBuyable(product);
 
   return (
     <motion.article 
@@ -107,7 +113,7 @@ export function ProductCard({ product, priority = false, className }: ProductCar
       ) : null}
 
         <div className="mt-auto pt-4">
-          {product.inStock ? (
+          {productBuyable ? (
             <AnimatedVariantCartButton variants={variants} />
           ) : (
             <Link

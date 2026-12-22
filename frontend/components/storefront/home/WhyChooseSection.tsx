@@ -9,6 +9,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
 import { APP_NAME } from "@/lib/constants";
 import { motion, type Variants } from "framer-motion";
 
@@ -18,12 +19,14 @@ interface Reason {
   icon: LucideIcon;
 }
 
+const DELIVERY_REASON = "Pan-India Delivery";
+
 const REASONS: Reason[] = [
   { title: "Pure Ghee", desc: "Made with highest quality ghee", icon: Droplet },
   { title: "Made Fresh Daily", desc: "Fresh batches prepared every day", icon: Clock },
   { title: "Premium Packaging", desc: "Hygienic, elegant & gift-ready", icon: Package },
   { title: "Bulk & Corporate", desc: "Special pricing for bulk and businesses", icon: Building2 },
-  { title: "Pan-India Delivery", desc: "Delivering happiness across India", icon: Truck },
+  { title: DELIVERY_REASON, desc: "Delivering happiness across India", icon: Truck },
   { title: "Customized Gifting", desc: "Personalized boxes for every occasion", icon: Sparkles },
 ];
 const containerVariant: Variants = {
@@ -42,6 +45,8 @@ const itemVariant: Variants = {
 };
 
 export function WhyChooseSection() {
+  const { deliveryEnabled } = useStoreConfig();
+  const reasons = deliveryEnabled ? REASONS : REASONS.filter((r) => r.title !== DELIVERY_REASON);
   return (
     <section className="bg-[#e3e8d6]">
       <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
@@ -53,13 +58,13 @@ export function WhyChooseSection() {
         </div>
 
         <motion.div 
-          className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6"
+          className={`grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 ${deliveryEnabled ? "lg:grid-cols-6" : "lg:grid-cols-5"}`}
           variants={containerVariant}
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-50px" }}
         >
-          {REASONS.map(({ title, desc, icon: Icon }) => (
+          {reasons.map(({ title, desc, icon: Icon }) => (
             <motion.div
               key={title}
               variants={itemVariant}

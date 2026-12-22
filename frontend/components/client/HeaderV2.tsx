@@ -23,6 +23,7 @@ import { MainNav } from "@/components/layout/MainNav";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { useSessionBootstrap } from "@/hooks/use-session-bootstrap";
+import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
 import { useUiStore } from "@/stores/ui";
 import { formatPrice } from "@/lib/format-price";
 import type { CategoryWithMeta } from "@/lib/categories";
@@ -36,6 +37,7 @@ interface HeaderProps {
 export function HeaderV2({ categories, minOrderValuePaise = 0 }: HeaderProps) {
   useSessionBootstrap();
   const setMobileMenuOpen = useUiStore((s) => s.setMobileMenuOpen);
+  const { deliveryEnabled } = useStoreConfig();
 
   return (
     <>
@@ -48,13 +50,13 @@ export function HeaderV2({ categories, minOrderValuePaise = 0 }: HeaderProps) {
               <Sparkles className="size-3.5 text-brand-gold" aria-hidden />
               {minOrderValuePaise > 0 ? (
                 <span>
-                  Same-Day Dispatch · Pure Ghee · No Preservatives · Min. order{" "}
+                  {deliveryEnabled ? "Same-Day Dispatch · " : ""}Pure Ghee · No Preservatives · Min. order{" "}
                   <span className="font-bold text-brand-gold">
                     {formatPrice(minOrderValuePaise)}
                   </span>
                 </span>
               ) : (
-                <span>Same-Day Dispatch · Pure Ghee · No Preservatives</span>
+                <span>{deliveryEnabled ? "Same-Day Dispatch · " : ""}Pure Ghee · No Preservatives</span>
               )}
             </div>
             <div className="flex items-center gap-5">

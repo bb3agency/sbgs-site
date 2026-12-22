@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Eye, Database, Share2, Cookie, Lock, UserCheck, Mail } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
+import { getPublicStoreConfig } from "@/lib/storefront-settings";
 
 export const metadata = {
   title: `Privacy Policy — ${APP_NAME}`,
@@ -53,7 +54,8 @@ const SECTIONS = [
   },
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { deliveryEnabled } = await getPublicStoreConfig();
   return (
     <div className="flex flex-col bg-brand-cream min-h-screen pb-16">
       {/* ── Page Header Banner ──────────────────────────────────────────── */}
@@ -124,7 +126,7 @@ export default function PrivacyPage() {
               </Link>{" "}
               and{" "}
               <Link href="/returns" className="font-bold text-brand-gold hover:underline">
-                Return Policy
+                {deliveryEnabled ? "Return Policy" : "Refund Policy"}
               </Link>
               .
             </p>

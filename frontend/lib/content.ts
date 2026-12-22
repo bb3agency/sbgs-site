@@ -4,6 +4,9 @@
  * `lib/constants.ts` holds brand IDENTITY (name, logo, storage prefix); THIS file
  * holds client-specific PROSE (taglines, blurbs, product-attribute defaults). Core
  * components import from here so they stay content-agnostic. (Guide §1.1.)
+ *
+ * Keep this free of delivery promises: the text is static, so it also shows while the
+ * store's delivery is switched off.
  */
 export const STORE_TAGLINE =
   "Authentic ghee sweets, handcrafted with a 40-year legacy of purity.";
@@ -18,4 +21,4 @@ export const PRODUCT_CERTIFICATION_DEFAULT = "Pure ghee, handcrafted";
 
 /** Homepage SEO description. */
 export const HOME_META_DESCRIPTION =
-  "Authentic ghee sweets from Sri Sai Baba Ghee Sweets — handcrafted in Vijayawada with a 40-year legacy of purity. Delivered fresh.";
+  "Authentic ghee sweets from Sri Sai Baba Ghee Sweets — handcrafted in Vijayawada with a 40-year legacy of purity.";

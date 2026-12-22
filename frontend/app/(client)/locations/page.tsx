@@ -9,12 +9,15 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
+import { getPublicStoreConfig } from "@/lib/storefront-settings";
 
-export const metadata: Metadata = {
-  title: "Our Branches",
-  description:
-    "Find Sri Sai Baba Ghee Sweets branches near you across Vijayawada — each maintaining our 40-year legacy of purity and taste. Or order online for doorstep delivery.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { deliveryEnabled } = await getPublicStoreConfig();
+  return {
+    title: "Our Branches",
+    description: `Find Sri Sai Baba Ghee Sweets branches near you across Vijayawada — each maintaining our 40-year legacy of purity and taste. Or order online${deliveryEnabled ? " for doorstep delivery" : ""}.`,
+  };
+}
 
 interface Branch {
   name: string;
@@ -61,7 +64,8 @@ const BRANCHES: Branch[] = [
   },
 ];
 
-export default function LocationsPage() {
+export default async function LocationsPage() {
+  const { deliveryEnabled } = await getPublicStoreConfig();
   return (
     <div className="flex min-h-screen flex-col bg-brand-cream pb-16">
       {/* ── Order Online — deliberately ABOVE the branches banner ─────────────
@@ -86,10 +90,12 @@ export default function LocationsPage() {
 
           <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-center lg:justify-between lg:gap-10 lg:p-12">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-brand-gold/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-gold">
-                <Truck className="size-3.5" aria-hidden />
-                Delivered across India
-              </span>
+              {deliveryEnabled ? (
+                <span className="inline-flex items-center gap-2 rounded-full bg-brand-gold/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-gold">
+                  <Truck className="size-3.5" aria-hidden />
+                  Delivered across India
+                </span>
+              ) : null}
 
               <h1 className="mt-4 font-heading text-3xl font-bold leading-tight text-brand-cream sm:text-4xl lg:text-[44px]">
                 Order our sweets online
@@ -97,8 +103,8 @@ export default function LocationsPage() {
 
               <p className="mt-3 text-sm leading-relaxed text-brand-cream/85 sm:text-base">
                 Can&apos;t make it to a branch? Shop the same ghee sweets, savouries and
-                festive gift boxes — packed fresh from our kitchens and delivered to
-                your door.
+                festive gift boxes — packed fresh from our kitchens
+                {deliveryEnabled ? " and delivered to your door" : ""}.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -128,12 +134,14 @@ export default function LocationsPage() {
                 </span>
                 Packed fresh to order
               </li>
-              <li className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-full bg-brand-cream/10">
-                  <Truck className="size-4 text-brand-gold" aria-hidden />
-                </span>
-                Pan-India shipping
-              </li>
+              {deliveryEnabled ? (
+                <li className="flex items-center gap-2">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-brand-cream/10">
+                    <Truck className="size-4 text-brand-gold" aria-hidden />
+                  </span>
+                  Pan-India shipping
+                </li>
+              ) : null}
               <li className="flex items-center gap-2">
                 <span className="flex size-8 items-center justify-center rounded-full bg-brand-cream/10">
                   <Clock className="size-4 text-brand-gold" aria-hidden />

@@ -6,13 +6,14 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Phone, Menu, Search, X } from "lucide-react";
 import { APP_NAME, BRAND_LOGO_SRC } from "@/lib/constants";
-import { STORE_TAGLINE, HEADER_PROMO } from "@/lib/content";
+import { STORE_TAGLINE } from "@/lib/content";
 import { MainNav } from "@/components/layout/MainNav";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { CategoryDropdown } from "@/components/layout/CategoryDropdown";
 import { useSessionBootstrap } from "@/hooks/use-session-bootstrap";
 import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
+import { CssVarBox } from "@/components/ui/CssVarBox";
 import { useUiStore } from "@/stores/ui";
 import { formatPrice } from "@/lib/format-price";
 import { cn } from "@/lib/utils";
@@ -117,7 +118,7 @@ export function Header({ categories, minOrderValuePaise = 0 }: HeaderProps) {
 
       {/* Spacer — occupies the same height as the fixed header so page
           content doesn't jump behind it. */}
-      <div style={{ height: headerHeight }} aria-hidden="true" />
+      <CssVarBox className="var-box" vars={{ "--var-height": `${headerHeight}px` }} aria-hidden="true" />
 
       <header
         ref={headerRef}

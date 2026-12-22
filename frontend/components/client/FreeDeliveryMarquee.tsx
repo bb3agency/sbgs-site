@@ -1,6 +1,10 @@
 "use client";
 
+import { useStoreConfig } from "@/components/providers/StoreConfigProvider";
+
 export function FreeDeliveryMarquee() {
+  const { deliveryEnabled } = useStoreConfig();
+  if (!deliveryEnabled) return null;
   const text = "FREE DELIVERY ACROSS INDIA";
 
   return (
@@ -14,16 +18,6 @@ export function FreeDeliveryMarquee() {
           </span>
         ))}
       </div>
-      <style jsx>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-          animation: marquee 20s linear infinite;
-          width: max-content;
-        }
-      `}</style>
     </div>
   );
 }
