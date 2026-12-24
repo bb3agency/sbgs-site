@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { SlidersHorizontal, ChevronRight, Sparkles, ChevronDown, ChevronUp, Search } from "lucide-react";
+import { listPath, mainAddress } from "@/components/storefront/page-metadata";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { PlpSortSelect } from "@/components/product/PlpSortSelect";
 import { MobileFilters } from "@/components/product/MobileFilters";
@@ -12,6 +13,7 @@ import {
   type StorefrontProductSort,
 } from "@/lib/storefront-products";
 import { getStoreCategories } from "@/lib/categories";
+import { NOINDEX_METADATA } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 interface ProductsPageProps {
@@ -24,11 +26,22 @@ interface ProductsPageProps {
   }>;
 }
 
-export const metadata = {
-  title: "Shop Pure Ghee Sweets & Savories",
-  description:
-    "Browse our full range of traditional pure-ghee sweets, savories and festive gift boxes — handcrafted fresh in small batches.",
-};
+/** The page and its main address both need the list, which is then read only once. */
+const getCategories = cache(() => getStoreCategories());
+
+export async function generateMetadata({ searchParams }: ProductsPageProps) {
+  const { q, category, page } = await searchParams;
+  const texts = {
+    title: "Shop Pure Ghee Sweets & Savories",
+    description:
+      "Browse our full range of traditional pure-ghee sweets, savories and festive gift boxes — handcrafted fresh in small batches.",
+  };
+  if (q) return { ...texts, ...NOINDEX_METADATA }; // As /search.
+  if (!category) return { ...texts, alternates: mainAddress(listPath("/products", page)) };
+  // The same products as on the category's own page.
+  const known = (await getCategories()).find((c) => c.slug === category);
+  return { ...texts, alternates: known && mainAddress(listPath(`/categories/${known.slug}`, page)) };
+}
 
 const VALID_SORTS = new Set<StorefrontProductSort>([
   "newest",
@@ -46,6 +59,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     : "newest";
   const q = params.q ?? "";
   const category = params.category ?? "";
+  // A newly chosen category starts on its first page.
+  const filters = { ...params };
+  delete filters.page;
 
   const [productsData, categories] = await Promise.all([
     fetchStorefrontProducts({
@@ -55,26 +71,30 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       search: q || undefined,
       category: category || undefined,
     }),
-    getStoreCategories(),
+    getCategories(),
   ]);
 
-  const { products, meta } = productsData;
+  const { products, meta, failure } = productsData;
+
+  const activeCategory = category ? categories.find((c) => c.slug === category) : undefined;
+  // The merchant's own name; made from the address when it cannot be loaded.
+  const categoryName = activeCategory?.name || category.replace(/-/g, " ");
 
   const title = q
     ? `Results for "${q}"`
     : category
-      ? category.replace(/-/g, " ")
+      ? categoryName
       : "All Products";
 
   const totalPages = meta?.totalPages ?? 1;
   const totalProducts = meta?.total ?? products.length;
+  const pastLastPage = page > 1 && totalProducts > 0;
 
   const sortLabel = sort === "newest" ? "Newest" 
                   : sort === "popularity" ? "Popularity" 
                   : sort === "price_asc" ? "Price: Low to High" 
                   : "Price: High to Low";
 
-  const activeCategory = category ? categories.find((c) => c.slug === category) : undefined;
   const hasCategoryImage = activeCategory?.image && activeCategory.image !== "/images/product-placeholder.svg";
 
   return (
@@ -96,7 +116,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             </Link>
             <ChevronRight className="size-3" aria-hidden />
             <span className="capitalize text-brand-gold">
-              {q ? "Search" : category ? category.replace(/-/g, " ") : "All Products"}
+              {q ? "Search" : category ? categoryName : "All Products"}
             </span>
           </nav>
           
@@ -128,11 +148,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
               />
             </div>
           )}
-        </div>
-
-        {/* Decorative illustration pattern on the right */}
-        <div className="pointer-events-none absolute bottom-0 right-0 top-0 hidden w-[600px] opacity-80 lg:block">
-          <div className="absolute inset-0 bg-[url('/images/hero-ornament.svg')] bg-cover bg-right bg-no-repeat mix-blend-overlay opacity-30" />
         </div>
       </section>
 
@@ -172,10 +187,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                   </span>
                 </Link>
                 
-                {categories.filter(cat => !cat.parentId).map((cat) => (
+                {categories.map((cat) => (
                   <Link
                     key={cat.id}
-                    href={`/products?${new URLSearchParams({ ...params, category: cat.slug }).toString()}`}
+                    href={`/products?${new URLSearchParams({ ...filters, category: cat.slug }).toString()}`}
                     className="group flex items-center gap-3"
                   >
                     <div className={cn(
@@ -213,7 +228,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           {/* Results count & inline sort */}
           <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <p className="text-[13px] font-semibold text-muted-foreground">
-              Showing {Math.min(totalProducts, limit)} of {totalProducts} products
+              {failure ? "Products unavailable" : `Showing ${products.length} of ${totalProducts} products`}
             </p>
           </div>
 
@@ -251,12 +266,22 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <Sparkles className="size-10 text-brand-maroon" aria-hidden />
               </div>
               <h2 className="mb-3 font-heading text-3xl font-semibold text-foreground">
-                {q ? "No sweets matched your search" : "Fresh batches arriving soon"}
+                {failure
+                  ? "We could not load our products"
+                  : pastLastPage
+                    ? "There are no products on this page"
+                    : q
+                      ? "No sweets matched your search"
+                      : "Fresh batches arriving soon"}
               </h2>
               <p className="mb-8 max-w-md text-sm text-muted-foreground">
-                {q
-                  ? "Try checking your spelling or use more general terms."
-                  : "Active products from our catalogue will appear here automatically."}
+                {failure
+                  ? "This is a problem on our side. Please try again in a few minutes."
+                  : pastLastPage
+                    ? "Please go back to an earlier page."
+                    : q
+                      ? "Try checking your spelling or use more general terms."
+                      : "Please check back soon."}
               </p>
               <Link
                 href="/products"

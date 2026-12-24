@@ -74,7 +74,7 @@ export function DeliveryServiceability() {
                       }}
                       placeholder="Enter Pincode"
                       aria-label="Delivery pincode"
-                      className="h-11 flex-1 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:border-brand-maroon focus:outline-none focus:ring-1 focus:ring-brand-maroon"
+                      className="h-11 sm:flex-1 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:border-brand-maroon focus:outline-none focus:ring-1 focus:ring-brand-maroon"
                     />
                     <button
                       type="submit"

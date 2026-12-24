@@ -46,6 +46,17 @@ function SmoothScrollRoot({
   pathname: string | null;
 }) {
   const lenisRef = useRef<LenisRef | null>(null);
+  /** The page Back or Forward just went to; the browser returns to the old place there itself. */
+  const poppedPath = useRef<string | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => {
+      poppedPath.current = window.location.pathname;
+    };
+    // Capture: this must run before the router's own listener renders the page.
+    window.addEventListener("popstate", onPopState, true);
+    return () => window.removeEventListener("popstate", onPopState, true);
+  }, []);
 
   useEffect(() => {
     function update(time: number) {
@@ -72,8 +83,13 @@ function SmoothScrollRoot({
   // On client-side navigation Next resets window scroll, but Lenis keeps its own
   // internal offset. The two then disagree and the new page cannot be scrolled
   // until something forces a resync — the "stuck after navigating" symptom.
-  // Reset Lenis to the top and re-measure on every route change.
+  // Reset Lenis to the top and re-measure on every route change. After Back or
+  // Forward the browser restores the old place itself, so Lenis only has to end a
+  // scroll still running from the page before and take that place over.
   useEffect(() => {
+    const isPop = poppedPath.current === pathname;
+    poppedPath.current = null;
+
     const lenis = lenisRef.current?.lenis;
     if (!lenis) return;
 
@@ -86,10 +102,18 @@ function SmoothScrollRoot({
     // scroller alone; the overlay's own cleanup restarts it.
     if (isOverlayScrollLocked()) return;
 
+    if (isPop) lenis.stop();
     lenis.start();
-    lenis.scrollTo(0, { immediate: true, force: true });
-    lenis.resize();
+    // Before the reset to the top: refresh() can put the previous page's place back.
     ScrollTrigger.refresh();
+    lenis.resize();
+    if (!isPop) {
+      lenis.scrollTo(0, { immediate: true, force: true });
+      return;
+    }
+    // By the next frame the browser has restored the place.
+    const frame = requestAnimationFrame(() => lenis.resize());
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   return (

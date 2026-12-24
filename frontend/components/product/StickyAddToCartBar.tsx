@@ -67,6 +67,7 @@ export function StickyAddToCartBar({
   return (
     <div
       aria-hidden={!visible}
+      inert={!visible}
       className={cn(
         "fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/98 shadow-[0_-4px_24px_-4px_rgba(35,64,61,0.1)] backdrop-blur-md transition-transform duration-300",
         visible ? "translate-y-0" : "translate-y-full",

@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface PlpSearchInputProps {
@@ -20,26 +20,34 @@ export function PlpSearchInput({
 
   const q = searchParams.get("q") ?? "";
   const [value, setValue] = useState(q);
+  /** The search this box last put in the address, or last took from it. */
+  const pushed = useRef(q);
   
   // To handle debounced search as user types
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (value !== q) {
+      const next = value.trim();
+      if (next !== pushed.current) {
         const params = new URLSearchParams(searchParams.toString());
-        if (value.trim()) {
-          params.set("q", value.trim());
+        if (next) {
+          params.set("q", next);
         } else {
           params.delete("q");
         }
         params.delete("page"); // Reset page on new search
-        router.push(`${pathname}?${params.toString()}`);
+        pushed.current = next;
+        router.replace(`${pathname}?${params.toString()}`);
       }
     }, 400); // 400ms debounce
     
     return () => clearTimeout(timer);
   }, [value, q, pathname, router, searchParams]);
 
+  // Follow a search that came from elsewhere (Back, the "×" chip). Our own results arriving
+  // must not replace what has been typed since.
   useEffect(() => {
+    if (q === pushed.current) return;
+    pushed.current = q;
     setValue(q);
   }, [q]);
 
@@ -52,6 +60,7 @@ export function PlpSearchInput({
       params.delete("q");
     }
     params.delete("page");
+    pushed.current = value.trim();
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -60,6 +69,7 @@ export function PlpSearchInput({
       <Search className="absolute left-5 size-[18px] text-[#8a7a6a]" aria-hidden />
       <input
         type="search"
+        name="q"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}

@@ -34,12 +34,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const page = Math.max(1, Number(params.page ?? "1") || 1);
   const limit = Math.min(48, Math.max(1, Number(params.limit ?? "16") || 16));
 
-  const [{ products, meta }, categories] = q
+  const [{ products, meta, failure }, categories] = q
     ? await Promise.all([
         fetchStorefrontProducts({ search: q, page, limit, sort: "newest" }),
         page === 1 ? fetchStorefrontCategories(q) : Promise.resolve([]),
       ])
-    : [{ products: [], meta: null }, []];
+    : [{ products: [], meta: null, failure: undefined }, []];
 
   const total = meta?.total ?? products.length;
   const totalPages = meta?.totalPages ?? 1;
@@ -94,11 +94,20 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               <Sparkles className="size-10 text-brand-gold" aria-hidden />
             </div>
             <h2 className="mb-2 font-heading text-3xl font-semibold text-foreground">
-              No results for &ldquo;{q}&rdquo;
+              {failure ? (
+                "We could not load the results"
+              ) : total > 0 ? (
+                "There are no products on this page"
+              ) : (
+                <>No results for &ldquo;{q}&rdquo;</>
+              )}
             </h2>
             <p className="mb-8 text-sm text-muted-foreground max-w-md">
-              Try checking your spelling, use more general terms, or browse our
-              categories.
+              {failure
+                ? "This is a problem on our side. Please try again in a few minutes."
+                : total > 0
+                  ? "Please go back to an earlier page."
+                  : "Try checking your spelling, use more general terms, or browse our categories."}
             </p>
             <Link
               href="/products"

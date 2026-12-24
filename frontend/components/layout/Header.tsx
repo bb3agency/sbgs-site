@@ -117,8 +117,13 @@ export function Header({ categories, minOrderValuePaise = 0 }: HeaderProps) {
       <MobileNav categories={categories} minOrderValuePaise={minOrderValuePaise} />
 
       {/* Spacer — occupies the same height as the fixed header so page
-          content doesn't jump behind it. */}
-      <CssVarBox className="var-box" vars={{ "--var-height": `${headerHeight}px` }} aria-hidden="true" />
+          content doesn't jump behind it. The fixed heights hold its place
+          until the script has measured the header. */}
+      <CssVarBox
+        className={headerHeight ? "var-box" : "h-16.5 sm:h-27.5"}
+        vars={{ "--var-height": `${headerHeight}px` }}
+        aria-hidden="true"
+      />
 
       <header
         ref={headerRef}

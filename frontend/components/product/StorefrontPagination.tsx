@@ -7,6 +7,8 @@ interface StorefrontPaginationProps {
   totalPages: number;
   basePath: string;
   searchParams?: Record<string, string | undefined>;
+  /** Name of this navigation for screen readers. */
+  label?: string;
 }
 
 function buildHref(
@@ -30,6 +32,7 @@ export function StorefrontPagination({
   totalPages,
   basePath,
   searchParams,
+  label = "Product pagination",
 }: StorefrontPaginationProps) {
   if (totalPages <= 1) return null;
 
@@ -56,7 +59,7 @@ export function StorefrontPagination({
   return (
     <nav
       className="mt-12 flex items-center justify-center gap-2"
-      aria-label="Product pagination"
+      aria-label={label}
     >
       <Link
         href={buildHref(basePath, prevPage, searchParams)}

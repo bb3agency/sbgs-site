@@ -7,6 +7,7 @@ import { CART_EMPTY_BLURB } from "@/lib/content";
 import { useCartStore } from "@/stores/cart";
 import { useAuthStore } from "@/stores/auth";
 import { useCartSync } from "@/hooks/use-cart-sync";
+import { syncCartFromServer } from "@/lib/cart-sync";
 import { formatPrice } from "@/lib/format-price";
 import { ShoppingCart, Plus, Minus, X, Trash2, ArrowRight, AlertTriangle, RefreshCw, ShoppingBag, Sparkles } from "lucide-react";
 import { clearCart, getCart, removeCartItem, updateCartItem } from "@/lib/cart-api";
@@ -25,6 +26,7 @@ export function CartWorkspace() {
   // Lines rehydrated from localStorage are a stale snapshot until useCartSync's first
   // GET /cart lands — they may reference variants that have since gone to zero.
   const isServerSynced = useCartStore((s) => s.isServerSynced);
+  const syncFailed = useCartStore((s) => s.syncFailed);
   const accessToken = useAuthStore((s) => s.accessToken);
   const [error, setError] = useState<string | null>(null);
   const [loadingItemId, setLoadingItemId] = useState<string | null>(null);
@@ -55,6 +57,31 @@ export function CartWorkspace() {
   const meetsMinimumOrder =
     cart?.meetsMinimumOrder ??
     (effectiveMinOrderPaise === 0 || summary.subtotal >= effectiveMinOrderPaise);
+
+  // Nothing saved in this browser and no answer yet: the cart may well have lines.
+  if (items.length === 0 && !isServerSynced) {
+    return syncFailed ? (
+      <div
+        role="status"
+        className="flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-card px-4 py-28 text-sm font-semibold text-muted-foreground shadow-sm ring-1 ring-black/[0.04]"
+      >
+        <AlertTriangle className="size-4 shrink-0" aria-hidden />
+        We could not load your cart.
+        <button
+          type="button"
+          className="min-h-11 px-2 font-bold text-brand-maroon underline underline-offset-2 hover:no-underline"
+          onClick={() => void syncCartFromServer(accessToken)}
+        >
+          Try again
+        </button>
+      </div>
+    ) : (
+      <div className="flex animate-pulse flex-col gap-3" role="status" aria-label="Loading your cart">
+        <div className="h-28 rounded-2xl bg-card shadow-sm ring-1 ring-black/[0.04]" />
+        <div className="h-28 rounded-2xl bg-card shadow-sm ring-1 ring-black/[0.04]" />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -167,7 +194,22 @@ export function CartWorkspace() {
         {/* Rehydrated-from-localStorage notice. The cart is intentionally persisted across
             sessions, but until GET /cart answers these lines are last session's snapshot —
             prices and stock may have moved — so they are shown as provisional and locked. */}
-        {!isServerSynced ? (
+        {!isServerSynced && syncFailed ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-4 py-3 text-xs font-semibold text-muted-foreground"
+          >
+            <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+            We could not refresh your cart, so it may be out of date.
+            <button
+              type="button"
+              className="min-h-11 px-2 font-bold text-brand-maroon underline underline-offset-2 hover:no-underline"
+              onClick={() => void syncCartFromServer(accessToken)}
+            >
+              Try again
+            </button>
+          </div>
+        ) : !isServerSynced ? (
           <p
             role="status"
             className="flex items-center gap-2 rounded-2xl border border-dashed border-border bg-card px-4 py-3 text-xs font-semibold text-muted-foreground"
@@ -309,12 +351,15 @@ export function CartWorkspace() {
           })}
         </div>
 
-        {error && (
-          <div className="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-            <AlertTriangle className="size-4 shrink-0" aria-hidden />
-            {error}
-          </div>
-        )}
+        {/* Always mounted, so screen readers announce an error when it appears. */}
+        <div role="alert" className="contents">
+          {error && (
+            <div className="flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+              <AlertTriangle className="size-4 shrink-0" aria-hidden />
+              {error}
+            </div>
+          )}
+        </div>
 
         {/* Continue shopping */}
         <div className="pt-1">

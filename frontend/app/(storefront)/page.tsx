@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getStoreCategories } from "@/lib/categories";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
 import { APP_NAME } from "@/lib/constants";
+import { mainAddress, OPEN_GRAPH } from "@/components/storefront/page-metadata";
 import { HeroSection } from "@/components/storefront/home/HeroSection";
 
 import { CategoryCarousel } from "@/components/storefront/home/CategoryCarousel";
@@ -18,12 +19,13 @@ import { NewsletterFaqSection } from "@/components/storefront/home/NewsletterFaq
 export async function generateMetadata() {
   const { deliveryEnabled } = await getPublicStoreConfig();
   return {
-    title: `${APP_NAME} — Pure ghee sweets, made for every celebration`,
+    title: { absolute: `${APP_NAME} — Pure ghee sweets, made for every celebration` },
     description: `Traditional pure-ghee sweets and savories handcrafted in fresh small batches with a 40-year legacy of purity. Hygienically packed${deliveryEnabled ? ", delivered across India" : ""}.`,
+    alternates: mainAddress("/"),
     openGraph: {
+      ...OPEN_GRAPH,
       title: `${APP_NAME} — Made for Every Celebration`,
       description: `Premium pure-ghee sweets and savories, crafted with the finest ingredients${deliveryEnabled ? " and delivered fresh to your doorstep" : ""}.`,
-      type: "website",
     },
   };
 }
