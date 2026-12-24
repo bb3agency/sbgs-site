@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Camera, ImageOff } from "lucide-react";
+import { mainAddress } from "@/components/storefront/page-metadata";
 import { fetchPublicGallery } from "@/lib/gallery-api";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
 import { aspectRatioOf, formatPhotoDate, groupByMonth } from "@/lib/gallery-timeline";
 
 export const metadata: Metadata = {
   title: "Gallery",
+  alternates: mainAddress("/gallery"),
   description:
     "Moments from Sri Sai Baba Ghee Sweets — our kitchens, our sweets and our celebrations across Vijayawada.",
 };

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Sparkles, ChevronRight } from "lucide-react";
+import { mainAddress } from "@/components/storefront/page-metadata";
 import { getStoreCategories } from "@/lib/categories";
 
 export const metadata = {
   title: "Shop by Category",
+  alternates: mainAddress("/categories"),
   description: "Browse our handcrafted ghee sweets by category.",
 };
 
@@ -98,7 +100,7 @@ export default async function CategoriesPage() {
               No categories available
             </h2>
             <p className="mb-8 max-w-md text-sm font-medium text-brand-maroon/70 font-['Montserrat']">
-              Categories will appear here once they are added in the admin console.
+              Please check back soon.
             </p>
             <Link
               href="/products"

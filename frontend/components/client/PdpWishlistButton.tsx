@@ -5,7 +5,7 @@ import { useWishlistStore } from "@/stores/wishlist";
 import { useAuthStore } from "@/stores/auth";
 import { addToWishlist, removeFromWishlist } from "@/lib/wishlist-api";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 interface PdpWishlistButtonProps {
   productId: string;
@@ -16,10 +16,13 @@ export function PdpWishlistButton({ productId }: PdpWishlistButtonProps) {
   const toggleItem = useWishlistStore((s) => s.toggleItem);
   const accessToken = useAuthStore((s) => s.accessToken);
   const [animating, setAnimating] = useState(false);
+  const saving = useRef(false);
 
   const isWished = items.has(productId);
 
   const handleToggle = async () => {
+    if (saving.current) return;
+    saving.current = true;
     const next = !isWished;
     toggleItem(productId, next);
     setAnimating(true);
@@ -34,6 +37,8 @@ export function PdpWishlistButton({ productId }: PdpWishlistButtonProps) {
     } catch {
       // Revert on failure
       toggleItem(productId, !next);
+    } finally {
+      saving.current = false;
     }
   };
 

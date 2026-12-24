@@ -51,8 +51,8 @@ export function ProductCard({ product, priority = false, className }: ProductCar
 
   const stars = Math.round(Math.min(5, Math.max(0, product.rating)));
 
-  // Product-level gate; the size picker inside the button disables each sold-out size. Per-variant
-  // stock ships only on the product-DETAIL response, so on list pages it falls back to true.
+  // Product-level gate; the size picker inside the button disables each sold-out size. An older
+  // server sends no per-variant stock on lists; it then falls back to true.
   const productBuyable = isProductBuyable(product);
 
   return (

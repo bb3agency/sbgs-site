@@ -1,15 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { cache, Suspense } from "react";
 import { SlidersHorizontal, ChevronRight, Sparkles, ChevronDown, ChevronUp, Search } from "lucide-react";
+import { listPath, mainAddress } from "@/components/storefront/page-metadata";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { PlpSortSelect } from "@/components/product/PlpSortSelect";
 import { PlpSearchInput } from "@/components/product/PlpSearchInput";
 import { StorefrontPagination } from "@/components/product/StorefrontPagination";
 import { getStoreCategories } from "@/lib/categories";
+import { NOINDEX_METADATA } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import {
+  decodeSlug,
   fetchStorefrontCategoryProducts,
+  fetchStorefrontProducts,
   type StorefrontProductSort,
 } from "@/lib/storefront-products";
 
@@ -27,41 +32,49 @@ function formatCategoryName(slug: string): string {
     .join(" ");
 }
 
-export async function generateMetadata({ params }: CategoryProductsPageProps) {
-  const { slug } = await params;
-  const name = formatCategoryName(slug);
-  return { title: `${name} — Pure Ghee Sweets` };
+/** The title and the page both need the list, which is then read only once. */
+const getCategories = cache(() => getStoreCategories());
+
+export async function generateMetadata({ params, searchParams }: CategoryProductsPageProps) {
+  const slug = decodeSlug((await params).slug);
+  const category = (await getCategories()).find((c) => c.slug === slug);
+  const name = category?.name || formatCategoryName(slug);
+  const title = `${name} — Pure Ghee Sweets`;
+  const { q, page } = await searchParams;
+  if (q) return { title, ...NOINDEX_METADATA }; // As /search.
+  return { title, alternates: category && mainAddress(listPath(`/categories/${category.slug}`, page)) };
 }
 
 export default async function CategoryProductsPage({
   params,
   searchParams,
 }: CategoryProductsPageProps) {
-  const { slug } = await params;
+  const slug = decodeSlug((await params).slug);
   const query = await searchParams;
   const page = Math.max(1, Number(query.page ?? "1") || 1);
   const limit = Math.min(48, Math.max(1, Number(query.limit ?? "16") || 16));
   const sort: StorefrontProductSort = VALID_SORTS.has(query.sort as StorefrontProductSort)
     ? (query.sort as StorefrontProductSort)
     : "newest";
-  const categoryName = formatCategoryName(slug);
   const q = query.q ?? "";
 
   const [productsData, categories] = await Promise.all([
-    fetchStorefrontCategoryProducts(slug, {
-      page,
-      limit,
-      sort,
-    }),
-    getStoreCategories(),
+    q
+      ? fetchStorefrontProducts({ page, limit, sort, search: q, category: slug })
+      : fetchStorefrontCategoryProducts(slug, { page, limit, sort }),
+    getCategories(),
   ]);
 
   const currentCategory = categories.find((c) => c.slug === slug);
+  // The merchant's own name; made from the address when it cannot be loaded.
+  const categoryName = currentCategory?.name || formatCategoryName(slug);
   const hasUploadedImage = currentCategory?.image && currentCategory.image !== "/images/product-placeholder.svg";
 
-  const { products, meta } = productsData;
+  const { products, meta, failure } = productsData;
+  if (failure === "not-found") notFound();
   const total = meta?.total ?? products.length;
   const totalPages = meta?.totalPages ?? 1;
+  const pastLastPage = page > 1 && total > 0;
 
   const sortLabel = sort === "newest" ? "Newest"
     : sort === "popularity" ? "Popularity"
@@ -130,18 +143,13 @@ export default async function CategoryProductsPage({
             )}
           </div>
         </div>
-
-        {/* Decorative illustration pattern on the right */}
-        <div className="pointer-events-none absolute bottom-0 right-0 top-0 hidden w-[600px] opacity-80 lg:block">
-          <div className="absolute inset-0 bg-[url('/images/hero-ornament.svg')] bg-cover bg-right bg-no-repeat mix-blend-overlay opacity-30" />
-        </div>
       </section>
 
       {/* ── Main content layout with sidebar ─────────────────────────────────────────────────── */}
       <section className="mx-auto flex w-full max-w-[1440px] flex-col items-start gap-8 px-4 pt-10 sm:px-6 lg:flex-row lg:px-10 lg:pt-12">
 
         {/* Sidebar */}
-        <aside className="w-full shrink-0 lg:w-[260px] xl:w-[280px]">
+        <aside className="hidden w-full shrink-0 lg:block lg:w-[260px] xl:w-[280px]">
           <div className="rounded-[24px] bg-[#fdfcf9] border border-border p-6 shadow-sm">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-[15px] font-bold text-foreground">Filter by</h2>
@@ -166,7 +174,7 @@ export default async function CategoryProductsPage({
                   </span>
                 </Link>
 
-                {categories.filter(cat => !cat.parentId).map((cat) => (
+                {categories.map((cat) => (
                   <Link
                     key={cat.id}
                     href={`/categories/${cat.slug}`}
@@ -204,7 +212,7 @@ export default async function CategoryProductsPage({
           {/* Results count & inline sort */}
           <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <p className="text-[13px] font-semibold text-muted-foreground">
-              Showing {Math.min(total, limit)} of {total} products
+              {failure ? "Products unavailable" : `Showing ${products.length} of ${total} products`}
             </p>
           </div>
 
@@ -242,10 +250,22 @@ export default async function CategoryProductsPage({
                 <Sparkles className="size-10 text-brand-maroon" aria-hidden />
               </div>
               <h2 className="mb-3 font-heading text-3xl font-semibold text-foreground">
-                No products in this category yet
+                {failure
+                  ? "We could not load our products"
+                  : pastLastPage
+                    ? "There are no products on this page"
+                    : q
+                      ? "No sweets matched your search"
+                      : "No products in this category yet"}
               </h2>
               <p className="mb-8 max-w-md text-sm text-muted-foreground">
-                Fresh batches are on their way — check back soon or explore the rest of our range.
+                {failure
+                  ? "This is a problem on our side. Please try again in a few minutes."
+                  : pastLastPage
+                    ? "Please go back to an earlier page."
+                    : q
+                      ? "Try checking your spelling or use more general terms."
+                      : "Fresh batches are on their way — check back soon or explore the rest of our range."}
               </p>
               <Link
                 href="/products"

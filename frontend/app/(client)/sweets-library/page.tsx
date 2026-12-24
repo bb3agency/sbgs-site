@@ -1,3 +1,7 @@
+import { mainAddress } from "@/components/storefront/page-metadata";
+
+export const metadata = { title: "Sweets Library", alternates: mainAddress("/sweets-library") };
+
 export default function SweetsLibraryPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 lg:px-8">

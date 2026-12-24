@@ -224,7 +224,7 @@ export function ProductVariantSelector({
             <p className="text-xs font-semibold text-muted-foreground">
               {lowStockCount !== null
                 ? "That is all we have of this size right now."
-                : `Maximum ${maxQuantity} per order.`}
+                : `Maximum ${maxQuantity} at a time.`}
             </p>
           ) : null}
         </div>

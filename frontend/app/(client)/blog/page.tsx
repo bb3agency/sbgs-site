@@ -1,3 +1,7 @@
+import { mainAddress } from "@/components/storefront/page-metadata";
+
+export const metadata = { title: "Blog", alternates: mainAddress("/blog") };
+
 export default function BlogPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 lg:px-8">

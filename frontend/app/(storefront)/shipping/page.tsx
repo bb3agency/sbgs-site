@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ChevronRight, Truck, MapPin, Clock, PackageCheck, AlertCircle, ShieldCheck } from "lucide-react";
-import { APP_NAME } from "@/lib/constants";
+import { mainAddress } from "@/components/storefront/page-metadata";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
 
 export async function generateMetadata() {
   const { deliveryEnabled } = await getPublicStoreConfig();
   return {
-    title: `Shipping Policy — ${APP_NAME}`,
+    title: "Shipping Policy",
+    alternates: mainAddress("/shipping"),
     description: deliveryEnabled
       ? "Delivery areas, charges, timelines, and how we freshly pack and dispatch your pure-ghee sweets and savories."
       : "Delivery is arranged outside this website. How to ask about an order you placed here.",
@@ -73,7 +74,10 @@ const OWN_DELIVERY_SECTIONS = [
 ];
 
 export default async function ShippingPolicyPage() {
-  const { deliveryEnabled, selfDeliveryChargePaise } = await getPublicStoreConfig();
+  const config = await getPublicStoreConfig();
+  const { deliveryEnabled, selfDeliveryChargePaise } = config;
+  // The shop's own number from Settings, as in the header and footer.
+  const contactPhone = config.contactPhone?.trim() || "";
   const ownerDelivers = selfDeliveryChargePaise > 0;
   const sections = deliveryEnabled ? SECTIONS : ownerDelivers ? OWN_DELIVERY_SECTIONS : DELIVERY_OFF_SECTIONS;
   return (
@@ -139,14 +143,19 @@ export default async function ShippingPolicyPage() {
                 className="font-bold text-brand-gold hover:underline"
               >
                 hello@srisaibabasweets.com
-              </a>{" "}
-              or call{" "}
-              <a
-                href="tel:+919440445006"
-                className="font-bold text-brand-gold hover:underline"
-              >
-                +91 94404 45006
               </a>
+              {contactPhone ? (
+                <>
+                  {" "}
+                  or call{" "}
+                  <a
+                    href={`tel:${contactPhone.replace(/[^\d+]/g, "")}`}
+                    className="font-bold text-brand-gold hover:underline"
+                  >
+                    {contactPhone}
+                  </a>
+                </>
+              ) : null}
               .
             </p>
           </div>

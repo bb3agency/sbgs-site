@@ -36,7 +36,7 @@ export function BulkGiftingBand() {
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-brand-maroon bg-[url('/images/corporate-mobile.png')] bg-cover bg-center p-8 text-foreground md:flex-row md:items-center md:bg-[url('/images/corporate-desktop.png')] sm:p-12 lg:p-16">
+      <div className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-brand-maroon bg-[url('/images/corporate-mobile.webp')] bg-cover bg-center p-8 text-foreground md:flex-row md:items-center md:bg-[url('/images/corporate-desktop.webp')] sm:p-12 lg:p-16">
 
         <div className="relative z-10 flex max-w-2xl flex-col gap-4">
           <div className="flex size-14 items-center justify-center rounded-full bg-stone-900/10 text-stone-900">

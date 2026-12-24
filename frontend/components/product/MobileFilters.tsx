@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useOverlayScrollLock } from "@/components/shared/use-overlay-scroll-lock";
 import Link from "next/link";
 import { useSearchParams, usePathname } from "next/navigation";
@@ -15,7 +15,9 @@ export function MobileFilters({ categories }: MobileFiltersProps) {
   const [open, setOpen] = useState(false);
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
   const activeCategory = searchParams.get("category") || "";
 
   // Stop the page scrolling behind the open filter panel.
@@ -25,6 +27,32 @@ export function MobileFilters({ categories }: MobileFiltersProps) {
     setOpen(false);
   }, [searchParams, pathname]);
 
+  // As in MobileNav: focus moves into the sheet and back, Tab stays inside, Escape closes it.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement;
+    closeButtonRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Tab") return;
+      const focusable = sheetRef.current?.querySelectorAll<HTMLElement>("a[href], button");
+      if (!focusable?.length) return;
+      const edge = e.shiftKey ? focusable[0] : focusable[focusable.length - 1];
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? focusable[focusable.length - 1] : focusable[0]).focus();
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [open]);
+
   const createQueryString = (name: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value) {
@@ -32,6 +60,7 @@ export function MobileFilters({ categories }: MobileFiltersProps) {
     } else {
       params.delete(name);
     }
+    params.delete("page"); // The new list may have fewer pages.
     return params.toString();
   };
 
@@ -52,17 +81,28 @@ export function MobileFilters({ categories }: MobileFiltersProps) {
           onClick={() => setOpen(false)}
         >
           <div 
-            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-[24px] bg-[#fdfcf9] p-6 shadow-xl animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-300"
+            ref={sheetRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter by"
+            className="flex max-h-[85dvh] w-full flex-col sm:max-w-sm rounded-t-3xl sm:rounded-[24px] bg-[#fdfcf9] p-6 shadow-xl animate-in slide-in-from-bottom-full sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-6 flex items-center justify-between">
+            <div className="mb-6 flex shrink-0 items-center justify-between">
               <h2 className="text-[17px] font-bold font-heading text-foreground">Filter by</h2>
-              <button onClick={() => setOpen(false)} className="rounded-full p-2 transition-colors hover:bg-muted text-muted-foreground">
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-full p-2 transition-colors hover:bg-muted text-muted-foreground"
+                aria-label="Close filters"
+              >
                 <X className="size-5" />
               </button>
             </div>
             
-            <div>
+            {/* The list scrolls; title and close button stay in view. */}
+            <div data-lenis-prevent className="-mx-6 overflow-y-auto overscroll-contain px-6 py-1">
               <h3 className="mb-4 text-[13px] font-bold text-foreground">Categories</h3>
               <div className="flex flex-col gap-3.5">
                 <Link
@@ -84,7 +124,7 @@ export function MobileFilters({ categories }: MobileFiltersProps) {
                   </span>
                 </Link>
                 
-                {categories.filter(cat => !cat.parentId).map((cat) => (
+                {categories.map((cat) => (
                   <Link
                     key={cat.id}
                     href={`${pathname}?${createQueryString("category", cat.slug)}`}

@@ -31,6 +31,8 @@ export function CategoryDropdown({
   const [hoveredSub, setHoveredSub] = useState<string | null>(null);
   const [products, setProducts] = useState<Record<string, Product[]>>({});
   const [loading, setLoading] = useState<Record<string, boolean>>({});
+  /** Could not be loaded. Tried again when the category is pointed at again. */
+  const [failed, setFailed] = useState<Record<string, boolean>>({});
   
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const subTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,6 +69,7 @@ export function CategoryDropdown({
       clearSubTimer();
       subTimerRef.current = setTimeout(() => {
         setHoveredSub(slug);
+        setFailed((prev) => ({ ...prev, [slug]: false }));
       }, 120);
     },
     [clearSubTimer],
@@ -81,7 +84,7 @@ export function CategoryDropdown({
 
   // Fetch products for a subcategory on hover
   useEffect(() => {
-    if (!hoveredSub || products[hoveredSub] || loading[hoveredSub]) return;
+    if (!hoveredSub || products[hoveredSub] || loading[hoveredSub] || failed[hoveredSub]) return;
 
     setLoading((prev) => ({ ...prev, [hoveredSub]: true }));
 
@@ -93,12 +96,12 @@ export function CategoryDropdown({
         setProducts((prev) => ({ ...prev, [hoveredSub]: mapped }));
       })
       .catch(() => {
-        setProducts((prev) => ({ ...prev, [hoveredSub]: [] }));
+        setFailed((prev) => ({ ...prev, [hoveredSub]: true }));
       })
       .finally(() => {
         setLoading((prev) => ({ ...prev, [hoveredSub]: false }));
       });
-  }, [hoveredSub, products, loading]);
+  }, [hoveredSub, products, loading, failed]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -212,7 +215,7 @@ export function CategoryDropdown({
                         ))
                       ) : (
                         <p className="px-4 py-3 text-xs text-muted-foreground">
-                          No products yet
+                          {failed[sub.slug] ? "Could not load these products" : "No products yet"}
                         </p>
                       )}
                     </div>

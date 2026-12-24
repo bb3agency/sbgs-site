@@ -32,7 +32,7 @@ function buildGroups(isCodEnabled: boolean, deliveryEnabled: boolean, ownerDeliv
         },
         {
           q: "Do you take bulk or festive orders?",
-          a: "Absolutely. For weddings, festivals, return gifts and corporate hampers, reach out via our Contact page and our team will help with custom packaging and pricing.",
+          a: "Absolutely. For weddings, festivals, return gifts and corporate hampers, contact us on WhatsApp or by phone and our team will help with custom packaging and pricing.",
         },
       ],
     },

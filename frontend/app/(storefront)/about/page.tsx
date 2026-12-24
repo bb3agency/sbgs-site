@@ -1,3 +1,4 @@
+import { mainAddress } from "@/components/storefront/page-metadata";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
 import Link from "next/link";
 import Image from "next/image";
@@ -5,7 +6,8 @@ import { ChevronRight, Heart, Shield, Truck, Utensils, Droplet, ChefHat } from "
 import { APP_NAME } from "@/lib/constants";
 
 export const metadata = {
-  title: `About Us — ${APP_NAME}`,
+  title: "About Us",
+  alternates: mainAddress("/about"),
   description:
     "Discover the story behind Sri Sai Baba Ghee Sweets & Home Foods. We bring you authentic, handcrafted traditional sweets made with pure ghee and the finest ingredients.",
 };

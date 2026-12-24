@@ -9,12 +9,14 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
+import { mainAddress } from "@/components/storefront/page-metadata";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { deliveryEnabled } = await getPublicStoreConfig();
   return {
     title: "Our Branches",
+    alternates: mainAddress("/locations"),
     description: `Find Sri Sai Baba Ghee Sweets branches near you across Vijayawada — each maintaining our 40-year legacy of purity and taste. Or order online${deliveryEnabled ? " for doorstep delivery" : ""}.`,
   };
 }

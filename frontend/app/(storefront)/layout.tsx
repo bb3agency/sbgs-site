@@ -3,8 +3,11 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { StoreConfigProvider } from "@/components/providers/StoreConfigProvider";
 import { priceFont } from "@/lib/fonts";
+import { OPEN_GRAPH } from "@/components/storefront/page-metadata";
 import { getStoreCategories } from "@/lib/categories";
 import { getPublicStoreConfig } from "@/lib/storefront-settings";
+
+export const metadata = { openGraph: OPEN_GRAPH };
 
 interface StorefrontLayoutProps {
   children: ReactNode;
